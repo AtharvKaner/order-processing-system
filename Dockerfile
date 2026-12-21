@@ -10,7 +10,9 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy application source code into the image
+# Copy Alembic config and application source code into the image
+COPY alembic.ini .
+COPY ./alembic ./alembic
 COPY ./app ./app
 
 EXPOSE 8000
