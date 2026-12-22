@@ -1,12 +1,18 @@
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException, status
+from redis.exceptions import RedisError
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.core.redis_client import publish_order_event
 from app.db.session import get_db
 from app.models.order import Order, OrderStatus
 from app.models.product import Product
 from app.schemas.order import OrderCreate, OrderResponse
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/orders", tags=["Orders"])
 
@@ -64,6 +70,12 @@ def place_order(
         ) from exc
 
     db.refresh(order)
+
+    try:
+        publish_order_event(order)
+    except RedisError:
+        logger.exception("Failed to publish Redis event for order_id=%s", order.id)
+
     return order
 
 
