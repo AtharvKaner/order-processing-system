@@ -31,6 +31,7 @@ services:
 
   api:
     build: .
+    image: order_processing_system-api
     restart: unless-stopped
     env_file:
       - .env
@@ -47,6 +48,54 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  sms-worker:
+    image: order_processing_system-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      WORKER_CHANNEL: sms
+      CONSUMER_GROUP: sms-group
+      CONSUMER_NAME: sms-worker-1
+    volumes:
+      - ./app:/app/app
+    command: python -m app.workers.notification_worker
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  email-worker:
+    image: order_processing_system-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      WORKER_CHANNEL: email
+      CONSUMER_GROUP: email-group
+      CONSUMER_NAME: email-worker-1
+    volumes:
+      - ./app:/app/app
+    command: python -m app.workers.notification_worker
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  app-worker:
+    image: order_processing_system-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      WORKER_CHANNEL: app
+      CONSUMER_GROUP: app-group
+      CONSUMER_NAME: app-worker-1
+    volumes:
+      - ./app:/app/app
+    command: python -m app.workers.notification_worker
+    depends_on:
       redis:
         condition: service_healthy
 

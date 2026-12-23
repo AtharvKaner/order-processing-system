@@ -9,7 +9,7 @@ ORDERS_STREAM = "orders"
 
 
 @lru_cache
-def get_redis_client() -> Redis:
+def get_redis_client(socket_timeout: float | None = 5.0) -> Redis:
     """Return a cached Redis client configured from environment settings."""
     settings = get_settings()
     return Redis(
@@ -17,7 +17,7 @@ def get_redis_client() -> Redis:
         port=settings.REDIS_PORT,
         decode_responses=True,
         socket_connect_timeout=5,
-        socket_timeout=5,
+        socket_timeout=socket_timeout,
     )
 
 
